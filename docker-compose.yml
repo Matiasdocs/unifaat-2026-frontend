@@ -252,7 +252,26 @@ services:
       - nodeweb-container
       - nodewebsocket-container
     networks:
-      - edge-network   # só a borda: não enxerga o banco
+      edge-network:   # só a borda: não enxerga o banco
+        aliases:
+          - nginx_host
+
+  #NGINX EXPORTER (observabilidade do nginx): lê o stub_status do nginx (porta interna 8081) e expõe /metrics
+  # para o Prometheus. Entra na edge-network (para alcançar o nginx) e na data-network (para o Prometheus
+  # alcançá-lo). NÃO publica porta no host: ele só precisa das duas redes.
+  nginx-exporter-container:
+    image: nginx/nginx-prometheus-exporter:1.4.0
+    command: ["--nginx.scrape-uri=http://nginx_host:8081/stub_status"]
+    depends_on:
+      - nginx-container
+    restart: unless-stopped
+    networks:
+      edge-network:    # alcança o nginx (que só está na edge-network)
+        aliases:
+          - nginx-exporter_host
+      data-network:    # é alcançado pelo Prometheus (que só está na data-network)
+        aliases:
+          - nginx-exporter_host
 
   #POSTGRES
   postgres-container:

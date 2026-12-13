@@ -1,9 +1,16 @@
 import { createJob } from '../../utils/job.js'
 import MessageModel from '../Models/MessageModel.js'
+import redis from '../../database/connections/redis.js'
+
+// Chaves de cache que dependem das mensagens: quando grava uma nova, elas ficam desatualizadas
+const CACHE_KEYS = ['report:chat-recent', 'report:chat-ranking']
 
 /**
  * Fila save-message. Disparado pelo Event chat:message do websocket: o websocket só distribui a mensagem
  * e entrega este job a um worker, que grava no Postgres (ip, name, message, date) fora do túnel.
+ * Depois de gravar, invalida o cache dos endpoints que dependem das mensagens (report:chat-recent e
+ * report:chat-ranking): quem grava no banco é quem sabe que o dado mudou, então o próximo GET já é MISS
+ * e traz a mensagem nova, sem esperar o TTL.
  */
 export default createJob({
     name: 'SaveMessageJob',
@@ -12,6 +19,10 @@ export default createJob({
 
         await MessageModel.create({ ip, name, message, date: new Date(sentAt) })
 
-        console.log(`Mensagem de ${name} (${ip}) salva no Postgres`)
+        for (const key of CACHE_KEYS) {
+            await redis.del(key)
+        }
+
+        console.log(`Mensagem de ${name} (${ip}) salva no Postgres; cache invalidado`)
     }
 })

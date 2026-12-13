@@ -6,7 +6,7 @@ upstream websocket_servers {
 }
 
 server {
-    
+
     listen ${NGINX_PORT}; # Porta em que o NGINX vai escutar, vem do .env
 
     root /var/www/; # Diretório raiz dos arquivos estáticos, inseridos do coker compose
@@ -16,6 +16,13 @@ server {
 
     # /metrics é do Prometheus: de fora (pelo nginx) devolve 404; o Prometheus coleta direto no nodeweb, pela data-network
     location = /metrics {
+        return 404;
+    }
+
+    # /stub_status do próprio nginx: de fora (porta publicada) devolve 404, igual ao /metrics.
+    # O status de verdade fica no server interno abaixo (porta 8081, NÃO publicada no host): só a rede
+    # interna (o exporter na edge-network) alcança. Assim o navegador em localhost:8080/stub_status dá 404.
+    location = /stub_status {
         return 404;
     }
 
@@ -47,4 +54,21 @@ server {
 
     }
 
+}
+
+# Status interno do nginx (stub_status): conexões ativas e total de requisições.
+# Escuta na porta 8081, que NÃO é publicada no host (sem "ports" no compose): só containers na edge-network
+# (o nginx-prometheus-exporter) alcançam. É daqui que o exporter lê as métricas do nginx.
+server {
+    listen 8081;
+
+    location = /stub_status {
+        stub_status;
+        access_log off;
+    }
+
+    # Qualquer outra coisa nesta porta interna não existe
+    location / {
+        return 404;
+    }
 }
