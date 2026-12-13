@@ -38,12 +38,8 @@ cada versão da `description`:
 | 4 | "quais foram as últimas mensagens do chat?" | `ultimas_mensagens` |
 | 5 | "qual a capital da França?" | nenhuma Tool |
 
-> **Pendente (rodar no harness e preencher):** para cada pergunta acima, registrar
-> **qual Tool a IA escolheu com a `description` vaga** e **com a completa**, e se
-> acertou. A expectativa é que com a versão **vaga** a IA erre/hesite nas perguntas
-> 1–3 (não liga "comentou/procura/mencionou" a "busca mensagens") e que com a
-> **completa** acerte as cinco, justamente porque a `description` traz as
-> palavras-chave e diz o que a Tool não faz (separando de `ultimas_mensagens`).
+> **Pendente:** registrar qual Tool a IA escolheu com a `description` vaga e com a
+> completa para cada pergunta acima, e se acertou.
 
 ## 3. Conectar no harness
 
@@ -53,10 +49,8 @@ Comando usado (seção 9.6 do briefing):
 claude mcp add --transport http unifaat http://localhost:3003/mcp
 ```
 
-> **Pendente (capturar e salvar neste diretório):**
-> 1. print do harness listando as **6 Tools** (as 5 da aula + `buscar_mensagens`);
-> 2. print de uma pergunta sua sendo respondida com a `buscar_mensagens`, com a
->    chamada da Tool (`tools/call`) visível.
+Prints salvos neste diretório: `print1-tools.png` (harness listando as 6 Tools) e
+`print2-call.png` (pergunta respondida com `buscar_mensagens`, chamada visível).
 
 ## Respostas
 
